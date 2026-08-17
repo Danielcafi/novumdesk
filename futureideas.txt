@@ -1,0 +1,11 @@
+I feel we need to introduce a top level dashboard to handle and display multiple organizations that a particular user is attached to. So it is until when they click a particular organization that they can see this dashboard for managing that particular organization. 
+
+Advanced Configuration Modal
+
+Custom CSS/Styling: Options to inject custom CSS to match the form exactly to a website's brand.
+Spam Protection: Settings for reCAPTCHA or honeypot fields.
+Redirection: Where to send the user after a successful submission (e.g., a specific "Thank You" page).
+Webhooks: URLs to ping with the form data upon submission (for integrations with other tools like Slack, Zapier, etc.).
+Email Templates: Customizing the auto-responder email sent to the user.
+Submission Limits: Limiting the number of submissions per IP or total submissions.
+For now, I've commented out the section so it won't be visible in the UI.

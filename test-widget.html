@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Website - Widget Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>🚀 My Website</h1>
+        <p>This is a test page to demonstrate the Novumdesk widget integration.</p>
+        
+        <div class="instructions">
+            <h3>📋 Instructions:</h3>
+            <ol>
+                <li>Look for the floating contact button in the bottom-right corner</li>
+                <li>Click it to open the contact form</li>
+                <li>Fill out and submit the form</li>
+                <li>Check your Novumdesk admin panel for the new ticket</li>
+            </ol>
+        </div>
+        
+        <h2>About This Page</h2>
+        <p>This page demonstrates how easy it is to add a professional contact form to any website using the Novumdesk widget. The widget is loaded with just one line of code:</p>
+        
+        <pre style="background: #f4f4f4; padding: 1rem; border-radius: 4px; overflow-x: auto;">
+&lt;script src="http://localhost:5000/widget.js" 
+        data-form-id="demo-form-123" 
+        data-org="demo-org"&gt;
+&lt;/script&gt;
+        </pre>
+        
+        <h2>Features</h2>
+        <ul>
+            <li>✅ Floating contact button</li>
+            <li>✅ Responsive form overlay</li>
+            <li>✅ Auto ticket creation</li>
+            <li>✅ Email notifications</li>
+            <li>✅ Mobile optimized</li>
+        </ul>
+        
+        <p><strong>Note:</strong> The widget will appear as a floating button in the bottom-right corner of this page.</p>
+    </div>
+    
+    <!-- Novumdesk Widget - This is the magic line! -->
+    <!-- For local development: -->
+    <script src="http://localhost:5000/widget.js" 
+            data-form-id="4642cfc2-f44b-4d5b-9c28-53ccd7c61917" 
+            data-org="demo-org"
+            data-position="bottom-right"
+            data-theme="light">
+    </script>
+    
+    <!-- For production (replace with your Vercel domain): -->
+    <!-- <script src="https://your-domain.vercel.app/widget.js" 
+            data-form-id="demo-form-123" 
+            data-org="demo-org"
+            data-position="bottom-right"
+            data-theme="light">
+    </script> -->
+</body>
+</html>

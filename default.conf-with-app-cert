@@ -1,0 +1,99 @@
+# ============================================================================
+# UPDATED DEFAULT.CONF - Using app.novumdesk.com Certificate
+# ============================================================================
+# This uses app.novumdesk.com SSL cert as fallback for the default server
+# Much better than using help.dumpvideodownloader.com cert
+# ============================================================================
+
+# HTTP Default Server (Port 80)
+# This catches all unmatched domains and proxies to your Express app
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    
+    # Accept all domains that don't match specific server blocks
+    server_name _;
+    
+    # Logging
+    access_log /var/log/nginx/default-access.log;
+    error_log /var/log/nginx/default-error.log;
+    
+    # CRITICAL: Allow verification endpoint for ANY domain
+    # This enables HTTP verification to work before domain is verified
+    location ~ ^/.well-known {
+        auth_basic off;
+        allow all;
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    # Proxy all other requests to Node.js app
+    # Your Express app will handle routing based on hostname
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# HTTPS Default Server (Port 443)
+# Uses app.novumdesk.com cert as fallback
+# This is much better than using a customer's domain cert
+server {
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
+    
+    # Use app.novumdesk.com cert as fallback (CloudPanel certificate)
+    ssl_certificate /etc/nginx/ssl-certificates/app.novumdesk.com.crt;
+    ssl_certificate_key /etc/nginx/ssl-certificates/app.novumdesk.com.key;
+    
+    # Accept all domains
+    server_name _;
+    
+    # Logging
+    access_log /var/log/nginx/default-ssl-access.log;
+    error_log /var/log/nginx/default-ssl-error.log;
+    
+    # Allow verification endpoint (HTTPS)
+    location ~ ^/.well-known {
+        auth_basic off;
+        allow all;
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    
+    # Proxy all other requests
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+
+# ============================================================================
+# NOTES:
+# ============================================================================
+# 1. This uses app.novumdesk.com cert for the default server
+# 2. Much better than using a customer domain cert
+# 3. Custom domains will show SSL warning until they get their own certs
+# 4. This is EXPECTED - verification works over HTTP anyway
+# 5. After verification, provision SSL cert for each custom domain
+# ============================================================================

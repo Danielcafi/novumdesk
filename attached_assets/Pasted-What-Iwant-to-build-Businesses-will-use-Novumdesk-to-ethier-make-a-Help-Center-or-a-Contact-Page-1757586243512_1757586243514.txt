@@ -1,0 +1,30 @@
+What Iwant to build:
+
+Businesses will use Novumdesk to ethier make a Help Center or a Contact Page to connect to the Helpdesk or they can use a Livechat Too the Admin or Agent can use them to Respond to Tickets and I have made it work with one because I'm not familiar with how to create apis in PHP and It is gonna have a Chatbot with Database of used Queries to respond to them [No AI is used because I can code that later] I'm making it like typebot but in PHP and making it connectable to domains for the helpdesk to be used admins and agents use app.novumdesk.com and their orginization will use a 6 Digit Key 3 leters 3 numbers and it will have Logs of Chats, Email through SMTP. They can ethier use our email helpdesk@novumdesk.com or Google Workspace or SMTP provider for emails and make it have a API to connect the contact form to the desk and the Hosted CNAME to the Desk too
+
+
+This is my chat about going with the suggested stack below for the platform:
+Yes — going with *Next.js + TailwindCSS* for the frontend and *Express.js + PostgreSQL (Prisma)* for the backend is actually a much better stack than raw PHP for what you’re trying to achieve. It gives you:
+
+* *Next.js* → Easy to build Help Center pages, Contact Forms, Admin UI, Live Chat widgets.
+* *TailwindCSS* → Clean and fast UI styling.
+* *Express.js* → API endpoints for tickets, chat, email handling.
+* *PostgreSQL + Prisma* → Strong relational database support for multi-tenancy, chatbot queries, chat logs, etc.
+
+---
+
+### ✅ Deliverables (Stack-Aligned)
+
+Using this stack, your deliverables would stay the same, but mapped like this:
+
+* Multi-tenant system with organization key → Prisma models in PostgreSQL.
+* Admin and Agent access via app.novumdesk.com → Next.js app with role-based access.
+* Help Center creation → Next.js pages pulling from PostgreSQL.
+* Contact Page creation → Next.js forms connected to Express API.
+* Live Chat widget → Next.js embedded widget + Express WebSocket server.
+* Logs of chats → Stored in PostgreSQL via Prisma.
+* Ticket management system → Express APIs + Next.js dashboard.
+* Email integration (SMTP/Google Workspace) → Nodemailer in Express.
+* Chatbot (no AI, DB-based) → Prisma table of queries/answers, queried by Express.
+* API for external contact forms → REST endpoints in Express.
+* Hosted CNAME support → Express middleware checks req.hostname, maps to org in DB.

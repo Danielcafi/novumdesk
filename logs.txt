@@ -1,0 +1,34 @@
+[Custom Domain] Allowing verification endpoint access for help.dumpvideodownloader.com
+0|novumdesk  | [Verification Endpoint] Request for hostname: help.dumpvideodownloader.com
+0|novumdesk  | [Verification Endpoint] Serving token for help.dumpvideodownloader.com: zsbv9k3xpsl1vm7he4cstd
+0|novumdesk  | HTTPS verification passed: Token matches via HTTPS endpoint
+0|novumdesk  | Domain help.dumpvideodownloader.com verified successfully
+0|novumdesk  | 12:10:44 PM [express] POST /api/organizations/org-1759939605357-3i4zztgg9/verify-domain 200 in 72ms :…
+0|novumdesk  | [Custom Domain Check] Hostname: app.novumdesk.com, Found org: none, Verified: false, Custom Domain: N/A
+0|novumdesk  | Getting organizations for user: user-1759939605282-fqf7obgny
+0|novumdesk  | Found 1 organizations for user
+0|novumdesk  | Using organization: Oreo Novum Portal, role: admin
+0|novumdesk  | Using SERVER_IP from environment: 45.143.196.240
+0|novumdesk  | Detected server hostname: app.novumdesk.com
+0|novumdesk  | BASE_URL: https://app.novumdesk.com
+0|novumdesk  | Final server IP: 45.143.196.240
+0|novumdesk  | Can use CNAME: true with hostname: app.novumdesk.com
+0|novumdesk  | 12:10:44 PM [express] GET /api/organization/settings 200 in 8ms :: {"name":"Oreo Novum Portal","timez…
+0|novumdesk  | [Custom Domain Check] Hostname: app.novumdesk.com, Found org: none, Verified: false, Custom Domain: N/A
+0|novumdesk  | Getting organizations for user: user-1759939605282-fqf7obgny
+0|novumdesk  | Found 1 organizations for user
+0|novumdesk  | Using organization: Oreo Novum Portal, role: admin
+0|novumdesk  | 12:10:44 PM [express] GET /api/organization 200 in 16ms :: {"organization":{"id":"org-1759939605357-3…
+0|novumdesk  | [Custom Domain Check] Hostname: help.dumpvideodownloader.com, Found org: Oreo Novum Portal, Verified: true, Custom Domain: help.dumpvideodownloader.com
+0|novumdesk  | [Custom Domain] Verified domain help.dumpvideodownloader.com routing to org: oreo-novum
+0|novumdesk  | Looking up organization with identifier: oreo-novum
+0|novumdesk  | Organization found: Oreo Novum Portal
+0|novumdesk  | [Custom Domain Check] Hostname: help.dumpvideodownloader.com, Found org: Oreo Novum Portal, Verified: true, Custom Domain: help.dumpvideodownloader.com
+0|novumdesk  | [Custom Domain] Verified domain help.dumpvideodownloader.com routing to org: oreo-novum
+0|novumdesk  | Looking up organization with identifier: oreo-novum
+0|novumdesk  | Organization found: Oreo Novum Portal
+0|novumdesk  | [Custom Domain Check] Hostname: help.dumpvideodownloader.com, Found org: Oreo Novum Portal, Verified: true, Custom Domain: help.dumpvideodownloader.com
+0|novumdesk  | [Custom Domain] Verified domain help.dumpvideodownloader.com routing to org: oreo-novum
+0|novumdesk  | Looking up organization with identifier: oreo-novum
+0|novumdesk  | Organization found: Oreo Novum Portal
+

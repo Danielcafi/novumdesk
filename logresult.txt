@@ -1,0 +1,42 @@
+root@api:~# # 1. List all nginx configs
+sudo ls -la /etc/nginx/sites-enabled/
+
+# 2. Show all server_name directives
+sudo grep -h "server_name" /etc/nginx/sites-enabled/*.conf | sort | uniq
+
+# 3. Check for other default_server directives
+sudo grep -r "default_server" /etc/nginx/sites-enabled/ | grep -v "default.conf"
+total 64
+drwxr-xr-x  2 root root 4096 Dec  4 06:41 .
+drwx------ 12 root root 4096 Dec  4 06:46 ..
+-rw-r--r--  1 root root 2471 Nov 25 01:16 accounts.saferunway360.com.conf
+-rw-r--r--  1 root root 2712 Dec  2 21:21 api.saferunway360.com.conf
+-rw-r--r--  1 root root 2395 Sep 12 22:03 api.stepuptasks.com.conf
+-rw-r--r--  1 root root 8702 Dec  4 06:46 app.novumdesk.com.conf
+-rw-r--r--  1 root root 2417 Dec  1 21:41 app.saferunway360.com.conf
+-rw-r--r--  1 root root 3627 Jul 30 21:48 billing.novumdesk.com.conf
+-rw-r--r--  1 root root 3848 Dec  4 06:41 default.conf
+-rw-r--r--  1 root root 2384 Aug  7 22:44 demo.novumdesk.com.conf
+-rw-r--r--  1 root root 2544 Aug  7 22:44 dev.novumdesk.com.conf
+-rw-r--r--  1 root root  868 Aug 18 22:26 docs.novumdesk.com.conf
+-rw-r--r--  1 root root 3660 Nov 22 02:53 saferunway360.com.conf
+-rw-r--r--  1 root root 2461 Nov 22 21:10 support.saferunway360.com.conf
+    server_name _;
+  server_name accounts.saferunway360.com;
+  server_name api.saferunway360.com;
+  server_name api.stepuptasks.com;
+  server_name app.novumdesk.com;
+  server_name app.saferunway360.com;
+  server_name billing.novumdesk.com;
+  server_name demo.novumdesk.com;
+  server_name dev.novumdesk.com;
+  server_name docs.novumdesk.com;
+  server_name help.dumpvideodownloader.com;
+  server_name saferunway360.com www1.saferunway360.com;
+  server_name ~^(?<sub>[^.]+)\.novumdesk\.com$;
+  server_name support.saferunway360.com;
+  server_name www.saferunway360.com;
+# Uses server_name _; to catch unmatched domains without default_server
+/etc/nginx/sites-enabled/app.novumdesk.com.conf:# NOVUMDESK NGINX CONFIGURATION - WITHOUT default_server keyword
+/etc/nginx/sites-enabled/app.novumdesk.com.conf:# Uses server_name _; to catch unmatched domains without default_server
+root@api:~# 

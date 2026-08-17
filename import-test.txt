@@ -1,0 +1,24 @@
+csv //
+
+query,response,keywords,category,priority,isActive
+"How do I reset my password?","Go to the password reset page to reset your password","password;reset;login","","medium","true"
+
+JSON //
+
+[
+  {
+    "id": "7e144ac0-527f-464d-9e8b-e68122a4ab0b",
+    "organizationId": "org-1759939605357-3i4zztgg9",
+    "query": "How do I reset my password?",
+    "response": "Go to the password reset page to reset your password",
+    "keywords": [
+      "password",
+      "reset",
+      "login"
+    ],
+    "useCount": 0,
+    "isActive": true,
+    "createdAt": "2025-12-01T20:03:44.744Z",
+    "updatedAt": "2025-12-01T20:03:44.744Z"
+  }
+]

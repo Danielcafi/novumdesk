@@ -1,0 +1,371 @@
+# ============================================================================
+# NOVUMDESK NGINX CONFIGURATION - WITH DEFAULT SERVER BLOCK
+# ============================================================================
+# This configuration supports:
+# 1. Main app (app.novumdesk.com)
+# 2. Organization subdomains (*.novumdesk.com)
+# 3. Custom domains (with automatic verification endpoint support)
+# 4. Default server block for unverified domains
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# 1. APP SERVER (app.novumdesk.com) - Main Dashboard
+# ----------------------------------------------------------------------------
+server {
+  listen 80;
+  listen [::]:80;
+  listen 443 ssl http2;
+  listen [::]:443 ssl http2;
+  {{ssl_certificate_key}}
+  {{ssl_certificate}}
+  server_name app.novumdesk.com;
+  {{root}}
+
+  {{nginx_access_log}}
+  {{nginx_error_log}}
+
+  # Redirect HTTP to HTTPS
+  if ($scheme != "https") {
+    rewrite ^ https://$host$uri permanent;
+  }
+
+  # ACME challenges
+  location ~ /.well-known {
+    auth_basic off;
+    allow all;
+  }
+
+  {{settings}}
+
+  # Security headers
+  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header X-XSS-Protection "1; mode=block" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer-when-downgrade" always;
+  add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'" always;
+
+  # Static uploads
+  location /uploads {
+    alias /var/www/novumdesk/uploads;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  # API
+  location /api {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # App SPA
+  location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+
+# ----------------------------------------------------------------------------
+# 2. ORG SUBDOMAINS (*.novumdesk.com) - Public Help Centers
+# ----------------------------------------------------------------------------
+server {
+  listen 80;
+  listen [::]:80;
+  listen 443 ssl http2;
+  listen [::]:443 ssl http2;
+  {{ssl_certificate_key}}
+  {{ssl_certificate}}
+  server_name ~^(?<sub>[^.]+)\.novumdesk\.com$;
+  {{root}}
+
+  {{nginx_access_log}}
+  {{nginx_error_log}}
+
+  if ($scheme != "https") {
+    rewrite ^ https://$host$uri permanent;
+  }
+
+  location ~ /.well-known {
+    auth_basic off;
+    allow all;
+  }
+
+  {{settings}}
+
+  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header X-XSS-Protection "1; mode=block" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer-when-downgrade" always;
+  add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'" always;
+
+  location /uploads {
+    alias /var/www/novumdesk/uploads;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  # API passthrough (keep Host)
+  location /api {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # Frontend (help center at '/'; backend internally rewrites to /public/help)
+  location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+
+# ----------------------------------------------------------------------------
+# 3. DEFAULT SERVER BLOCKS - Catches ALL unmatched domains
+# ----------------------------------------------------------------------------
+# This is the KEY addition that enables HTTP verification for custom domains
+# BEFORE they are verified and added as specific server blocks below.
+#
+# Benefits:
+# - Verification endpoint (/.well-known/novumdesk-verification.txt) works immediately
+# - No need to manually add domains to nginx before verification
+# - Removes circular dependency in verification workflow
+# - Scalable for unlimited custom domains
+# ----------------------------------------------------------------------------
+
+# HTTP Default Server (Port 80)
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  
+  # Accept all domains that don't match specific server blocks above
+  server_name _;
+  
+  {{nginx_access_log}}
+  {{nginx_error_log}}
+  
+  # CRITICAL: Allow verification endpoint for ANY domain
+  # This enables HTTP verification to work before domain is verified
+  location ~ ^/.well-known {
+    auth_basic off;
+    allow all;
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  
+  # Proxy all other requests to Node.js app
+  # Your Express app will handle routing based on hostname
+  location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+
+# HTTPS Default Server (Port 443)
+# Note: This will show SSL certificate warnings for unverified domains
+# until they get their own SSL certificate provisioned
+server {
+  listen 443 ssl http2 default_server;
+  listen [::]:443 ssl http2 default_server;
+  
+  # Use wildcard cert as fallback
+  # This will cause browser warnings for custom domains until they get their own cert
+  {{ssl_certificate_key}}
+  {{ssl_certificate}}
+  
+  # Accept all domains
+  server_name _;
+  
+  {{nginx_access_log}}
+  {{nginx_error_log}}
+  
+  # Allow verification endpoint (HTTPS)
+  location ~ ^/.well-known {
+    auth_basic off;
+    allow all;
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+  
+  # Proxy all other requests
+  location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+}
+
+# ----------------------------------------------------------------------------
+# 4. VERIFIED CUSTOM DOMAINS - Add specific blocks for production domains
+# ----------------------------------------------------------------------------
+# After a custom domain is verified, you can optionally add a specific
+# server block here with a dedicated SSL certificate for production use.
+#
+# The default server blocks above will handle verification, but for
+# production you'll want proper SSL certificates per domain.
+#
+# IMPORTANT: These blocks are OPTIONAL. The default server blocks above
+# will handle all custom domains automatically.
+# ----------------------------------------------------------------------------
+
+# Example: help.dumpvideodownloader.com (VERIFIED)
+# Uncomment and update SSL paths after provisioning certificate
+server {
+  listen 80;
+  listen [::]:80;
+  listen 443 ssl http2;
+  listen [::]:443 ssl http2;
+  
+  # TODO: Update with domain-specific SSL certificate after provisioning
+  # ssl_certificate /etc/letsencrypt/live/help.dumpvideodownloader.com/fullchain.pem;
+  # ssl_certificate_key /etc/letsencrypt/live/help.dumpvideodownloader.com/privkey.pem;
+  
+  # Fallback to wildcard cert until domain-specific cert is provisioned
+  {{ssl_certificate_key}}
+  {{ssl_certificate}}
+  
+  server_name help.dumpvideodownloader.com;
+  {{root}}
+  {{nginx_access_log}}
+  {{nginx_error_log}}
+  
+  # Allow HTTP for verification endpoint - MUST come before HTTPS redirect
+  location ~ ^/.well-known {
+    auth_basic off;
+    allow all;
+    # Proxy verification endpoint to backend (no redirect)
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    # Don't redirect - allow HTTP access
+    break;
+  }
+  
+  # Redirect HTTP to HTTPS for all other paths (does not affect .well-known)
+  if ($scheme != "https") {
+    rewrite ^ https://$host$uri permanent;
+  }
+  
+  {{settings}}
+  
+  # Security headers
+  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header X-XSS-Protection "1; mode=block" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer-when-downgrade" always;
+  add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'" always;
+  
+  # Static uploads
+  location /uploads {
+    alias /var/www/novumdesk/uploads;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+  
+  # API
+  location /api {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  
+  # Frontend
+  location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+
+# ----------------------------------------------------------------------------
+# ADD MORE VERIFIED CUSTOM DOMAINS BELOW
+# ----------------------------------------------------------------------------
+# Copy the server block above and update:
+# 1. server_name
+# 2. SSL certificate paths (after provisioning)
+# 3. Reload nginx: sudo nginx -t && sudo systemctl reload nginx
+# ----------------------------------------------------------------------------
+
+# ============================================================================
+# DEPLOYMENT INSTRUCTIONS
+# ============================================================================
+# 1. Backup current config:
+#    sudo cp /etc/nginx/sites-enabled/novumdesk.conf /etc/nginx/sites-enabled/novumdesk.conf.backup
+#
+# 2. Update config with this file (replace {{placeholders}} with actual values)
+#
+# 3. Test configuration:
+#    sudo nginx -t
+#
+# 4. Reload nginx:
+#    sudo systemctl reload nginx
+#
+# 5. Test verification endpoint:
+#    curl http://help.dumpvideodownloader.com/.well-known/novumdesk-verification.txt
+#    (Should return the verification token from your Express app)
+#
+# 6. Verify domain in Novumdesk dashboard
+#
+# 7. Provision SSL certificate:
+#    sudo certbot --nginx -d help.dumpvideodownloader.com
+#
+# 8. Update server block with new SSL paths
+#
+# 9. Reload nginx again:
+#    sudo systemctl reload nginx
+# ============================================================================

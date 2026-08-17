@@ -1,0 +1,99 @@
+# ============================================================================
+# UPDATED DEFAULT.CONF - For Your Specific Setup
+# ============================================================================
+# This replaces your current default.conf that rejects all connections
+# ============================================================================
+
+# HTTP Default Server (Port 80)
+# This catches all unmatched domains and proxies to your Express app
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    
+    # Accept all domains that don't match specific server blocks
+    server_name _;
+    
+    # Logging
+    access_log /var/log/nginx/default-access.log;
+    error_log /var/log/nginx/default-error.log;
+    
+    # CRITICAL: Allow verification endpoint for ANY domain
+    # This enables HTTP verification to work before domain is verified
+    location ~ ^/.well-known {
+        auth_basic off;
+        allow all;
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    # Proxy all other requests to Node.js app
+    # Your Express app will handle routing based on hostname
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# HTTPS Default Server (Port 443)
+# Uses help.dumpvideodownloader.com cert as fallback
+# Will show SSL warning for other domains until they get their own certs
+server {
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
+    
+    # Use help.dumpvideodownloader.com cert as fallback
+    # This will cause SSL warnings for other domains, but allows HTTPS to work
+    ssl_certificate /etc/letsencrypt/live/help.dumpvideodownloader.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/help.dumpvideodownloader.com/privkey.pem;
+    
+    # Accept all domains
+    server_name _;
+    
+    # Logging
+    access_log /var/log/nginx/default-ssl-access.log;
+    error_log /var/log/nginx/default-ssl-error.log;
+    
+    # Allow verification endpoint (HTTPS)
+    location ~ ^/.well-known {
+        auth_basic off;
+        allow all;
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    
+    # Proxy all other requests
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+
+# ============================================================================
+# NOTES:
+# ============================================================================
+# 1. This replaces your current "reject all" default.conf
+# 2. HTTP (port 80) will work for all domains - enables verification
+# 3. HTTPS (port 443) uses help.dumpvideodownloader.com cert as fallback
+# 4. Other domains will show SSL warning until they get their own certs
+# 5. This is EXPECTED and OK - verification works over HTTP
+# ============================================================================

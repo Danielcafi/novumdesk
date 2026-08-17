@@ -1,0 +1,44 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch Edge - NovumDesk",
+            "request": "launch",
+            "type": "msedge",
+            "url": "http://localhost:5000",
+            "webRoot": "${workspaceFolder}/client"
+        },
+        {
+            "name": "Debug NovumDesk Server",
+            "type": "node",
+            "request": "launch",
+            "program": "${workspaceFolder}/server/index.ts",
+            "env": {
+                "NODE_ENV": "development",
+                "USE_DEV_AUTH": "true",
+                "SESSION_SECRET": "dev-secret-key-12345",
+                "PORT": "5000"
+            },
+            "runtimeArgs": ["--loader", "tsx/esm"],
+            "console": "integratedTerminal",
+            "restart": true
+        },
+        {
+            "name": "Launch Chrome - NovumDesk",
+            "request": "launch",
+            "type": "chrome",
+            "url": "http://localhost:5000",
+            "webRoot": "${workspaceFolder}/client"
+        },
+        {
+            "name": "Attach to Chrome",
+            "port": 9222,
+            "request": "attach",
+            "type": "chrome",
+            "webRoot": "${workspaceFolder}/client"
+        }
+    ]
+}
